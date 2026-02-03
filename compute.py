@@ -1,30 +1,40 @@
-def svg_to_coef(path_to_file,nvec=2000,npoint=10000,npath=0,conj=True,reverse=False):
+def svg_to_coef(path_to_file, nvec=2000, npoint=10000, npath=0, conj=True, reverse=False):
     import svgpathtools
     import numpy as np
-    path,_=svgpathtools.svg2paths(path_to_file)
-    path=path[npath]
+    path, _ = svgpathtools.svg2paths(path_to_file)
+    path = path[npath]
 
-    points=np.linspace(0,1,npoint,endpoint=False)
-    pathvals=np.zeros_like(points,dtype="complex")
-    pathlength=path.length()
-    if reverse:
-        for i in range(len(points)):
-            pathvals[i]=path.point(path.ilength(pathlength-pathlength*points[i]))
-    else:
-        for i in range(len(points)):
-            pathvals[i]=path.point(path.ilength(pathlength*points[i]))
-    if conj==True:
-        pathvals=np.conj(pathvals).copy()
-    coefs=list(range(nvec // 2, -nvec// 2, -1))
+    points = np.linspace(0, 1, npoint, endpoint=False)
+    pathvals = np.zeros_like(points, dtype="complex")
+    pathlength = path.length()
+    if pathlength == 0:
+        raise ValueError("SVG path length is zero. Please check your SVG file.")
+
+    for i in range(len(points)):
+        if reverse:
+            s = pathlength - pathlength * points[i]
+        else:
+            s = pathlength * points[i]
+        # 边界保护
+        s = min(max(s, 0), pathlength)
+        try:
+            pathvals[i] = path.point(path.ilength(s))
+        except Exception:
+            # 跳过异常点，赋值为0
+            pathvals[i] = 0
+
+    if conj:
+        pathvals = np.conj(pathvals).copy()
+    coefs = list(range(nvec // 2, -nvec // 2, -1))
     coefs.sort(key=abs)
-    fourier_coef=np.zeros(nvec,dtype="complex")
-    points*=2*np.pi
+    fourier_coef = np.zeros(nvec, dtype="complex")
+    points *= 2 * np.pi
     for i in range(len(coefs)):
-        coef=coefs[i]
-        exponent=np.exp(1j*coef*points)
-        fourier_coef[i]=np.trapezoid(np.multiply(exponent,pathvals),points)/(2*np.pi)
-    coefs=np.array(coefs)
-    return coefs,fourier_coef
+        coef = coefs[i]
+        exponent = np.exp(1j * coef * points)
+        fourier_coef[i] = np.trapezoid(np.multiply(exponent, pathvals), points) / (2 * np.pi)
+    coefs = np.array(coefs)
+    return coefs, fourier_coef
 
 #Plot coef can plot coefficients as the fourier sum path
 def plot_coef(coefs,fourier_coef,npoint=10000,endpoint=True):
@@ -48,6 +58,6 @@ def save_coef(coefs,fourier_coef,file_path):
 
 if __name__=="__main__":
     import numpy as np
-    coefs,fourier_coef=svg_to_coef("drawing.svg",nvec=2000,npoint=10000,npath=0,conj=True,reverse=False)
+    coefs,fourier_coef=svg_to_coef("src/drawing.svg",nvec=2000,npoint=10000,npath=0,conj=True,reverse=False)
     plot_coef(coefs,fourier_coef,npoint=10000,endpoint=True)
-    save_coef(coefs,fourier_coef,"drawing.txt")
+    save_coef(coefs,fourier_coef,"src/drawing.txt")
