@@ -1,0 +1,9 @@
+manim==0.17.3
+svgpathtools
+matplotlib
+fonttools
+shapely
+# manim 0.17.3 还依赖 pkg_resources，新版 setuptools 已删除它
+setuptools<70
+# 代码用了 np.trapz，manim 0.17.3 也不支持 numpy 2
+numpy<2
