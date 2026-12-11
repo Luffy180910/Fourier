@@ -5,8 +5,7 @@
 ## 安装（macOS）
 
 ```bash
-cd ~/code/fourier
-bash setup.sh
+bash setup.sh   # 在仓库根目录运行
 ```
 
 脚本会：用 Homebrew 装 cairo / pango / pkg-config / ffmpeg（Mac 上 pycairo 和 manimpango 没有预编译包，需要从源码编译），
@@ -25,7 +24,7 @@ manim -pqh scene.py NeedZoom                   # 高画质 + 放大镜头
 manim -pqh scene.py ZoomToFullScreen
 ```
 
-换成自己的图形：准备一个只含一条闭合路径的 SVG，`python coef.py my.svg my.txt`，
+换成自己的图形：准备一个只含一条闭合路径的 SVG（`src/` 下有两个示例：`drawing.svg`、`yeshen.svg`），`python coef.py my.svg my.txt`，
 再把 scene.py 里的 `music.txt` 改成 `my.txt`，并调整 `coefs/=110`（缩放）和 `coefs[0]`（中心位置）。
 
 ## 用傅里叶级数写字：烨神
@@ -53,6 +52,9 @@ python text_coef.py --style mashanzheng --text 你好 --out nihao.json       # �
 python text_coef.py --font /System/Library/Fonts/Supplemental/Songti.ttc --index 0 --out nihao.json
 ```
 
+附带的 `yeshen.json` 是用思源宋体粗体（Noto Serif CJK Bold）生成的，重新生成：
+`python text_coef.py --font /path/to/NotoSerifCJK-Bold.ttc --index 0 --out yeshen.json`（`.ttc` 内序号按实际字体集调整）。
+
 `--style` 可选 zhimangxing（志莽行书）、mashanzheng（马善政楷书）、longcang（龙藏体）、liujianmaocao（刘建毛草），
 都是 Google Fonts 上的开源书法字体，首次使用自动下载到 `fonts/`。
 生成后把场景文件里的 `COEF_FILE` 改成新的 json；颜色、向量数、时长都在场景文件顶部的常量里。
@@ -71,6 +73,9 @@ python text_coef.py --font /System/Library/Fonts/Supplemental/Songti.ttc --index
 | `yeshen_scene.py` | 画字场景 `YeShen`（numpy 批量更新向量，比 scene.py 的写法快几十倍） |
 | `yeshen_brush.json` | "烨神" 志莽行书版系数 |
 | `yeshen_fx.py` | 炫酷版场景 `YeShenFX` |
+| `src/` | 示例 SVG（`drawing.svg`、`yeshen.svg`），可用 `coef.py` 生成系数 |
 | `fonts/` | 书法字体（首次运行 text_coef.py 时自动下载）及 SIL OFL 许可证 |
 | `requirements.txt` | Python 依赖（固定 manim 0.17.3、numpy<2、setuptools<70） |
 | `setup.sh` | 一键安装脚本 |
+
+渲染出的视频在 `media/`，不提交到仓库（`.gitignore` 已忽略 `*.mp4`）；成品请上传到 GitHub Release。

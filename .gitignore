@@ -1,4 +1,19 @@
 __pycache__/
 media/
 venv/
+.venv/
 .vscode/
+.DS_Store
+
+# 预览图（coef.py / text_coef.py --preview 生成）
+preview.png
+*_preview.png
+
+# text_coef.py 自动下载的字体（许可证文件保留）
+fonts/*.ttf
+fonts/*.otf
+
+# 渲染出的视频不进仓库，请放到 GitHub Release 或网盘
+*.mp4
+*.mov
+*.gif

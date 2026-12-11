@@ -406,11 +406,12 @@ class YeShenFX(MovingCameraScene):
         self.play(FadeIn(flash, run_time=0.12, rate_func=linear))
         frame.add_updater(shaker)
         self.add(rings, fills)
-        self.bring_to_front(paths[0][1], paths[1][1], flash, sparks)
+        # 每个字的火焰轨迹（core）放到最上层；不写死字数，任意个字都适用
+        self.bring_to_front(*[p.core for p in paths], flash, sparks)
         self.play(
             FadeOut(flash, run_time=0.9),
             *[ring_anim(r) for r in rings],
-            paths[0][0].animate.set_stroke(opacity=0.25), paths[1][0].animate.set_stroke(opacity=0.25),
+            *[p.glow.animate.set_stroke(opacity=0.25) for p in paths],
             run_time=1.6,
         )
         frame.clear_updaters()
