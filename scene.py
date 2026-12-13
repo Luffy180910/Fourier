@@ -6,6 +6,21 @@
 #   manim -pqh scene.py NeedZoom           # 带左上角放大镜头
 #   manim -pqh scene.py ZoomToFullScreen   # 放大镜头再放大到全屏
 from manim import *
+
+
+def load_coefs(path, n_vectors):
+    """读取 coef.py 生成的系数文件（每行：频率 复数系数），返回前 n_vectors 个。"""
+    freqs, coefs = [], []
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            if not line.strip():
+                continue
+            a, b = line.split()
+            freqs.append(int(a))
+            coefs.append(complex(b))
+    return np.array(freqs[:n_vectors]), np.array(coefs[:n_vectors])
+
+
 class FourierCirclesSceneWithCamera(ZoomedScene):
     def __init__(self,
     n_vectors=10,
@@ -367,19 +382,7 @@ class Normal(FourierCirclesSceneWithCamera):
         slow_factor=1/10,#控制时间长短，slow factor越小，画的速度越慢,
         cairo_line_width_multiple=0.01,#控制缩放镜头里线的长短
         default_frame_stroke_width=0.1,)#控制缩放镜头边框长短
-        f=open(r"music.txt","r")
-        freqs=[]
-        coefs=[]
-        lines=f.readlines()
-        for line in lines:
-            a,b=line.split()
-            freqs.append(int(a))
-            coefs.append(complex(b))
-
-        coefs=coefs[:self.n_vectors]
-        freqs=freqs[:self.n_vectors]
-        coefs=np.array(coefs)
-        freqs=np.array(freqs)
+        freqs, coefs = load_coefs("music.txt", self.n_vectors)
         #coefs[0]控制了图像的中心位置，需要微调到最适合的位置。
         coefs/=110
         coefs[0]=-0.5j
@@ -400,19 +403,7 @@ class NeedZoom(FourierCirclesSceneWithCamera):
         slow_factor=1/10,#控制时间长短，slow factor越小，画的速度越慢,
         cairo_line_width_multiple=0.01,#控制缩放镜头里线的长短
         default_frame_stroke_width=0.1,)#控制缩放镜头边框长短
-        f=open(r"music.txt","r")
-        freqs=[]
-        coefs=[]
-        lines=f.readlines()
-        for line in lines:
-            a,b=line.split()
-            freqs.append(int(a))
-            coefs.append(complex(b))
-
-        coefs=coefs[:self.n_vectors]
-        freqs=freqs[:self.n_vectors]
-        coefs=np.array(coefs)
-        freqs=np.array(freqs)
+        freqs, coefs = load_coefs("music.txt", self.n_vectors)
         #coefs[0]控制了图像的中心位置，需要微调到最适合的位置。
         coefs/=110
         coefs[0]=-0.5j
@@ -442,19 +433,7 @@ class ZoomToFullScreen(FourierCirclesSceneWithCamera):
             "func": there_and_back_with_pause,
             "velocity_factor": 1
         })#控制缩放镜头边框长短
-        f=open(r"music.txt","r")
-        freqs=[]
-        coefs=[]
-        lines=f.readlines()
-        for line in lines:
-            a,b=line.split()
-            freqs.append(int(a))
-            coefs.append(complex(b))
-
-        coefs=coefs[:self.n_vectors]
-        freqs=freqs[:self.n_vectors]
-        coefs=np.array(coefs)
-        freqs=np.array(freqs)
+        freqs, coefs = load_coefs("music.txt", self.n_vectors)
         #coefs[0]控制了图像的中心位置，需要微调到最适合的位置。
         coefs/=110
         coefs[0]=-0.5j
